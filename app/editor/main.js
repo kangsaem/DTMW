@@ -29,6 +29,7 @@
       styleManager: { appendTo: '#styles', sectors: C.SECTORS },
       assetManager: { upload: false, assets: [] },
       keepUnusedStyles: true,
+      i18n: { locale: 'ko', detectLocale: false, localeFallback: 'en', messages: { ko: C.I18N_KO } },
       pageManager: { pages: [{ id: '__boot', name: 'boot', component: '' }] },
       richTextEditor: { actions: ['bold', 'italic', 'underline', 'strikethrough', 'link'] }
     });

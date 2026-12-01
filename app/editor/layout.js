@@ -53,7 +53,8 @@ window.KZ = window.KZ || {};
 
       // 도구 숨기기
       function zen(on) { app.classList.toggle('zen', on); $('#zenBtn').classList.toggle('on', on); $('#zenBtn').setAttribute('aria-pressed', on ? 'true' : 'false'); refresh(); }
-      $('#zenBtn').onclick = function () { zen(!app.classList.contains('zen')); };
+      // 누른 뒤 버튼에 포커스가 남으면 다음 Tab 이 '버튼 사이 이동'이 되어 도구가 안 돌아옴 → 포커스를 내려놓음
+      $('#zenBtn').onclick = function () { zen(!app.classList.contains('zen')); this.blur(); };
       document.addEventListener('keydown', function (e) {
         if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return;
         var a = document.activeElement, typing = a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);

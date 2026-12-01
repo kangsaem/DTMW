@@ -36,7 +36,7 @@ KZ.part(function (X) {
   let applyNext = false; // 다음에 올리는 사진을 고른 요소에 바로 적용 (그림을 두 번 눌러 파일을 고를 때)
   function applyNextUpload() { applyNext = true; }
   async function handleFiles(files) {
-    let n = 0; const skipped = [];
+    let n = 0; const skipped = [], warn = []; // warn: 마지막 알림에 함께 (따로 띄우면 '올렸습니다' 알림에 바로 묻힘)
     for (const f0 of files) {
       const [kind, mime] = kindOfFile(f0);
       const f = f0.type ? f0 : new File([f0], f0.name, { type: mime }); // 종류가 빈 파일은 확장자의 종류로
@@ -45,8 +45,8 @@ KZ.part(function (X) {
       try {
         if (kind === 'image') { S.assets.unshift({ id: 'a' + Date.now() + n, type: 'image', name: f.name, src: await resizeImage(f) }); n++; }
         else {
-          if (f.size > 40e6) { toast(f.name + ': 40MB가 넘어 올리지 않았습니다. 20MB 이하로 줄여 주세요.'); continue; }
-          if (f.size > 20e6) toast('20MB가 넘는 영상은 사이트가 느려질 수 있습니다.');
+          if (f.size > 40e6) { warn.push(f.name + ' 은(는) 40MB가 넘어 올리지 않았습니다 — 20MB 이하로 줄여 주세요'); continue; }
+          if (f.size > 20e6) warn.push(f.name + ' 은(는) 20MB가 넘어 사이트가 느려질 수 있습니다');
           S.assets.unshift({ id: 'a' + Date.now() + n, type: 'video', name: f.name, src: await readDataURL(f) }); n++;
         }
       } catch (e) {
@@ -56,8 +56,10 @@ KZ.part(function (X) {
     }
     // 그림을 두 번 눌러 고른 사진이면 그 그림에 바로 적용
     const direct = applyNext; applyNext = false;
-    if (n && direct) { renderAssets(); X.save(); const a = S.assets.find(x => x.type === 'image'); if (a && editor.getSelected()) return applyAsset(a); }
-    if (n) { renderAssets(); X.save(); toast(n + '개를 올렸습니다. 눌러서 적용하세요' + (skipped.length ? ' (' + skipped.length + '개는 사진 · 영상이 아니라 뺐습니다)' : '')); }
+    const w = warn.length ? ' ⚠ ' + warn.join(' · ') : '', ms = warn.length ? 7000 : undefined;
+    if (n && direct) { renderAssets(); X.save(); const a = S.assets.find(x => x.type === 'image'); if (a && editor.getSelected()) { const r = applyAsset(a); if (w) Promise.resolve(r).then(() => toast(w.slice(3), ms)); return r; } }
+    if (n) { renderAssets(); X.save(); toast(n + '개를 올렸습니다. 눌러서 적용하세요' + (skipped.length ? ' (' + skipped.length + '개는 사진 · 영상이 아니라 뺐습니다)' : '') + w, ms); }
+    else if (w) toast(w.slice(3), ms);
     else if (skipped.length) toast('사진 · 영상만 올릴 수 있습니다 — ' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? ' 외 ' + (skipped.length - 3) + '개' : ''));
   }
   function renderAssets() {

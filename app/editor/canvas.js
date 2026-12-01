@@ -107,10 +107,19 @@ let dropAdds = null; // 끄는 동안 새로 들어온 요소들 (block:drag:sto
     toast(b.get('label') + ' 을(를) 넣었습니다');
   });
 
-  // 레이어 이름 · 글 도구줄 설명을 한국어로 (GrapesJS 기본은 영어)
+  // 글 도구줄 · 고른 요소 위 작은 도구줄 설명을 한국어로 (레이어 이름 · 고급 탭은 config.js C.I18N_KO)
   try {
-    const N = { box: '영역', div: '영역', br: '줄바꿈', section: '섹션', header: '머리', footer: '바닥글', nav: '메뉴', wrapper: '페이지', text: '글', textnode: '글', image: '그림', video: '영상', link: '링크', figure: '그림 묶음', figcaption: '캡션', span: '글 조각', ul: '목록', ol: '목록', li: '목록 항목', button: '버튼', svg: '아이콘', form: '양식', input: '입력', label: '라벨', iframe: '삽입', map: '지도', table: '표', row: '행', cell: '칸', comment: '주석', article: '글 묶음', aside: '곁', main: '본문', p: '문단', h1: '큰 제목', h2: '제목', h3: '소제목', blockquote: '인용' };
-    editor.I18n.addMessages({ ko: { domComponents: { names: N } } }); editor.I18n.setLocale('ko');
+    // 작은 도구줄은 화면 요소에만 설명을 붙임 (요소의 toolbar 값을 바꾸면 작업 파일 · 되돌리기에 섞일 수 있어서). 아이콘 모양으로 구분
+    const TB = [['M13,20H11V8', '바깥 요소 고르기'], ['M13,6V11', '끌어서 옮기기'], ['M19,21H8V7', '복제'], ['M19,4H15.5', '삭제']];
+    const tbKo = () => document.querySelectorAll('.gjs-toolbar-item').forEach(it => {
+      if (it.title) return; const p = it.querySelector('path'), d = p ? p.getAttribute('d') || '' : '';
+      const m = TB.find(x => d.startsWith(x[0])); if (m) it.title = m[1];
+    });
+    const gjs = document.getElementById('gjs'); if (gjs) new MutationObserver(tbKo).observe(gjs, { childList: true, subtree: true });
+    // 고급 탭 '클래스' 칸이 두 번 그려짐(GrapesJS 가 #selectors 에 두 번 붙임) → 하나만 남김. 둘 다 같은 내용으로 작동함
+    const selBox = document.getElementById('selectors');
+    const oneSel = () => { while (selBox.children.length > 1) selBox.lastElementChild.remove(); };
+    if (selBox) { oneSel(); new MutationObserver(oneSel).observe(selBox, { childList: true }); }
     const RT = { bold: '굵게', italic: '기울임', underline: '밑줄', strikethrough: '취소선', link: '링크 (주소는 오른쪽 디자인 탭에서)', wrap: '묶기' };
     const rtKo = () => editor.RichTextEditor.getAll().forEach(a => { if (!RT[a.name]) return; if (a.attributes) a.attributes.title = RT[a.name]; if (a.btn) a.btn.title = RT[a.name]; });
     rtKo(); editor.on('rte:enable', rtKo);

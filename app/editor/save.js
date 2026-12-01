@@ -12,6 +12,7 @@ KZ.part(function (X) {
   function fileDirty(on) {
     try { localStorage.setItem(FILE_KEY, on ? '1' : '0'); } catch (e) { /* 무시 */ }
     const b = $('#fileWarn'); if (b) b.hidden = !on;
+    const top = b && b.closest('.top'); if (top) top.classList.toggle('fw', !!on); // 저장 상태 글을 줄여 자리 만들기
   }
   // 받는 파일 이름은 영문 · 숫자만 (한글 이름은 일부 브라우저에서 'download' 로 바뀜)
   function fileBase() {

@@ -167,7 +167,7 @@ KZ.part(function (X) {
     f.innerHTML = '<div class="field"><label for="npName">페이지 이름</label><input class="inp" id="npName" value="새 페이지"></div><div class="field"><label for="npId">주소 (영문 · 숫자 · -)</label><input class="inp" id="npId" value="new-page"></div>';
     const nm = f.querySelector('#npName'), ad = f.querySelector('#npId'); let adTouched = false;
     ad.oninput = () => { adTouched = true; };
-    nm.oninput = () => { if (adTouched) return; const sl = nm.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); ad.value = /[a-z]/.test(sl) ? sl : 'new-page'; };
+    nm.oninput = () => { if (adTouched) return; ad.value = KZ.ui.slug(nm.value, 'new-page'); }; // 한글 이름은 로마자로 (예: 오시는 길 → osineun-gil)
     const v = await dialog('빈 페이지 추가', f, [['취소', null], ['추가', d => d({ n: $('#npName').value, i: $('#npId').value }), 'pri']]);
     if (v) { addPage(v.n, null, v.i); dupNameWarn(v.n); }
   };

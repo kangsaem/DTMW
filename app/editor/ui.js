@@ -19,7 +19,7 @@ window.KZ = window.KZ || {};
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   var toastT;
-  function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+  function toast(msg, ms) { var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, ms || 2600); }
 
   // buttons: [[이름, 값 또는 function(done), 'pri'?], ...] → Promise(값)
   function dialog(title, body, buttons) {
@@ -121,6 +121,23 @@ window.KZ = window.KZ || {};
     var r = walk(t.content, false).replace(/(<br>\s*){3,}/g, '<br><br>').replace(/^(\s|<br>)+|(\s|<br>)+$/g, '');
     return r || esc(text || '').replace(/\r?\n/g, '<br>');
   };
-  KZ.ui = { docs: docs, $: $, $$: $$, esc: esc, toast: toast, dialog: dialog, confirmDlg: confirmDlg, h: h, field: field, slider: slider, seg: seg, opts: opts, swatches: swatches, num: num,
-    setStatus: function (s, bad) { var e = $('#status'); e.textContent = s; e.classList.toggle('bad', !!bad); } };
+  // 페이지 주소용: 한글을 로마자로 (국어의 로마자 표기법 기본 규칙만 — 소리 바뀜은 ㄹㄹ → ll 만). 예: '오시는 길' → 'osineun-gil'
+  var RI = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'],
+    RV = ['a', 'ae', 'ya', 'yae', 'eo', 'e', 'yeo', 'ye', 'o', 'wa', 'wae', 'oe', 'yo', 'u', 'wo', 'we', 'wi', 'yu', 'eu', 'ui', 'i'],
+    RF = ['', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'l', 'k', 'm', 'l', 'l', 'l', 'p', 'l', 'm', 'p', 'p', 't', 't', 'ng', 't', 't', 'k', 't', 'p', 't'];
+  function slug(text, fallback) {
+    var s = '', prevL = false;
+    String(text || '').toLowerCase().split('').forEach(function (ch) {
+      var c = ch.charCodeAt(0) - 0xAC00;
+      if (c >= 0 && c < 11172) {
+        var i = Math.floor(c / 588), v = Math.floor(c % 588 / 28), f = c % 28;
+        s += (prevL && i === 5 ? 'l' : RI[i]) + RV[v] + RF[f]; prevL = RF[f] === 'l';
+      } else { s += ch; prevL = false; }
+    });
+    s = s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+    return /[a-z]/.test(s) ? s : (fallback || '');
+  }
+  KZ.ui = { docs: docs, slug: slug, $: $, $$: $$, esc: esc, toast: toast, dialog: dialog, confirmDlg: confirmDlg, h: h, field: field, slider: slider, seg: seg, opts: opts, swatches: swatches, num: num,
+    // ' · ' 뒤는 덧붙임 글 — '작업 파일 미저장'이 떠서 자리가 좁으면 숨김(CSS .top.fw .st-sub). 전체 글은 title 로
+    setStatus: function (s, bad) { var e = $('#status'), i = s.indexOf(' · '); e.textContent = ''; e.title = s; if (i < 0) e.textContent = s; else { e.appendChild(document.createTextNode(s.slice(0, i))); var t = document.createElement('span'); t.className = 'st-sub'; t.textContent = s.slice(i); e.appendChild(t); } e.classList.toggle('bad', !!bad); } };
 })(window.KZ);

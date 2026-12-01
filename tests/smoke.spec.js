@@ -1330,3 +1330,31 @@ test('화면에서 로고를 고치면 사이트 이름이 바뀌고, 첫 화면
   expect(await page.evaluate(() => window.__kzEditor.UndoManager.hasRedo())).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('0.17.6 불편 사항: 도구 숨기기 뒤 Tab · 고급 탭 한국어 한 번 · 도구줄 설명 · 저장 상태 · 큰 영상 경고 · 한글 페이지 주소', async ({ page }) => {
+  const errors = await open(page);
+  // 도구 숨기기 버튼을 누른 뒤 Tab 으로 다시 보이기
+  await page.click('#zenBtn'); await expect(page.locator('.app')).toHaveClass(/zen/);
+  await page.keyboard.press('Tab'); await expect(page.locator('.app')).not.toHaveClass(/zen/);
+  // 고급 탭: 클래스 칸 하나, 한국어
+  await page.evaluate(() => { const e = window.__kzEditor; e.select(e.getWrapper().find('h1')[0]); });
+  await page.click('#sideBody [data-tab="adv"]');
+  await expect(page.locator('#selectors > *')).toHaveCount(1);
+  await expect(page.locator('#selectors')).toContainText('클래스');
+  await expect(page.locator('#selectors')).not.toContainText('Classes');
+  // 고른 요소 위 작은 도구줄 설명
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.gjs-toolbar-item')].map(x => x.title).join('|'))).toBe('바깥 요소 고르기|끌어서 옮기기|복제|삭제');
+  // '작업 파일 미저장'이 떠도 저장 상태 글이 잘리지 않음 (덧붙임 글만 숨김)
+  await page.waitForTimeout(1200); await page.evaluate(() => { KZ.ui.setStatus('저장됨 · 이 브라우저'); });
+  await page.evaluate(() => { window.__kzEditor.getWrapper().append('<p>x</p>'); }); await page.waitForTimeout(1500);
+  await expect(page.locator('#fileWarn')).toBeVisible();
+  const st = await page.evaluate(() => { const e = document.getElementById('status'); return { cut: e.scrollWidth > e.clientWidth + 1, title: e.title }; });
+  expect(st.cut).toBe(false); expect(st.title).toContain('저장');
+  // 20MB 넘는 영상: 경고가 '올렸습니다' 알림 안에 함께
+  await page.evaluate(() => { const dt = new DataTransfer(); dt.items.add(new File([new Uint8Array(21e6)], 'big.mp4', { type: 'video/mp4' })); const i = document.getElementById('fileIn'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect(page.locator('#toast')).toContainText('올렸습니다', { timeout: 20000 });
+  await expect(page.locator('#toast')).toContainText('20MB');
+  // 한글 페이지 이름 → 로마자 주소
+  expect(await page.evaluate(() => ['오시는 길', '갤러리', '작품 2025', '!!!'].map(x => KZ.ui.slug(x, 'new-page')))).toEqual(['osineun-gil', 'gaelleori', 'jakpum-2025', 'new-page']);
+  expect(errors).toEqual([]);
+});

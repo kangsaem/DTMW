@@ -54,7 +54,7 @@ KZ.part(function (X) {
     if (act === 'export-json') X.saveProjectFile();
     if (act === 'import-json') $('#jsonIn').click();
     if (act === 'export-html') X.exportDialog();
-    if (act === 'reset' && await confirmDlg('처음 상태로', '이 브라우저에 저장된 작업을 지우고 기본 세트로 돌아갑니다. 먼저 작업 파일을 저장해 두세요.', '되돌리기')) {
+    if (act === 'reset' && await confirmDlg('처음 상태로', '이 브라우저에 저장된 작업을 지우고 기본 세트로 돌아갑니다. 먼저 작업 파일을 저장해 두세요.', '지우고 처음으로')) {
       try { await KZ.store.DB.del('project'); } catch (er) { /* 무시 */ }
       setS(); X.applySet(C.DEFAULT_SET); X.refreshTheme(); X.renderSite(); X.renderAssets(); setTimeout(() => X.fileDirty(false), 1200); toast('처음 상태로 돌아왔습니다');
     }

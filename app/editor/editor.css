@@ -294,6 +294,7 @@ body.kz-out > .drawer,body.kz-out > .side{position:static!important;display:flex
 .top > .pagesel{flex:0 0 auto;min-width:0}
 .top .status{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .top .file-warn{flex:0 0 auto}
+.top.fw .st-sub{display:none}
 @media (max-width:820px){#zenBtn{display:none}.top .pagesel select{min-width:56px;max-width:76px}.top .file-warn{font-size:0;text-decoration:none;padding:0 2px}.top .file-warn::before{content:'⚠';font-size:15px}.mode-seg button{padding:0 8px}}
 .pagesel select{min-width:80px}
 .mode-seg{width:auto}

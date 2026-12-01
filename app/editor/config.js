@@ -76,6 +76,31 @@ window.KZ = window.KZ || {};
     { name: '배경 · 테두리', open: false, properties: ['background-color', 'background', 'border-radius', 'border', 'box-shadow', 'opacity'] },
     { name: '변형 · 전환', open: false, properties: ['transform', 'transition', 'cursor', 'overflow'] }
   ];
+  // GrapesJS 화면 글 한국어 (고급 탭 · 레이어 이름). 편집기를 만들 때 넣어야 처음부터 한국어로 그려짐 (나중에 setLocale 하면 고급 탭이 두 번 그려졌음)
+  C.I18N_KO = {
+    domComponents: { names: { '': '영역', box: '영역', div: '영역', br: '줄바꿈', section: '섹션', header: '머리', footer: '바닥글', nav: '메뉴', wrapper: '페이지', text: '글', textnode: '글', image: '그림', video: '영상', link: '링크', figure: '그림 묶음', figcaption: '캡션', span: '글 조각', ul: '목록', ol: '목록', li: '목록 항목', button: '버튼', svg: '아이콘', form: '양식', input: '입력', label: '라벨', iframe: '삽입', map: '지도', table: '표', row: '행', cell: '칸', comment: '주석', article: '글 묶음', aside: '곁', main: '본문', p: '문단', h1: '큰 제목', h2: '제목', h3: '소제목', blockquote: '인용', tbody: '표 본문', thead: '표 머리', tfoot: '표 바닥' } },
+    selectorManager: { label: '클래스', selected: '고른 요소', emptyState: '- 상태 -', states: { hover: '마우스 올림', active: '누르는 중', 'nth-of-type(2n)': '짝수 번째' } },
+    traitManager: { empty: '요소를 먼저 고르세요', label: '요소 설정', traits: { labels: { id: '아이디', title: '설명(title)', alt: '대체 글(alt)', href: '주소', target: '열기' }, attributes: { id: { placeholder: '예: about' }, title: { placeholder: '마우스를 올리면 보이는 글' }, alt: { placeholder: '그림 설명' }, href: { placeholder: '예: https://…' } }, options: { target: { false: '이 창', _blank: '새 창' } } } },
+    styleManager: {
+      empty: '요소를 먼저 고르세요', layer: '층', fileButton: '그림',
+      properties: {
+        display: '표시', position: '위치 방식', top: '위', right: '오른쪽', left: '왼쪽', bottom: '아래', width: '폭', height: '높이', 'max-width': '최대 폭', 'min-height': '최소 높이', margin: '바깥 여백', padding: '안쪽 여백', 'z-index': '겹침 순서',
+        'flex-direction': '방향', 'flex-wrap': '줄 바꿈', 'justify-content': '가로 정렬', 'align-items': '세로 정렬', 'align-self': '나만 세로 정렬', 'flex-basis': '기본 크기', 'flex-grow': '늘어남', order: '순서',
+        'font-family': '글꼴', 'font-size': '글자 크기', 'font-weight': '굵기', 'letter-spacing': '자간', color: '글자 색', 'line-height': '줄 간격', 'text-align': '정렬', 'text-decoration': '밑줄 · 취소선', 'text-shadow': '글자 그림자',
+        'background-color': '배경색', background: '배경', 'border-radius': '모서리 둥글게', border: '테두리', 'box-shadow': '그림자', opacity: '투명도',
+        transform: '변형', transition: '전환', cursor: '마우스 모양', overflow: '넘침',
+        'text-shadow-h': '가로', 'text-shadow-v': '세로', 'text-shadow-blur': '흐림', 'text-shadow-color': '색',
+        'box-shadow-h': '가로', 'box-shadow-v': '세로', 'box-shadow-blur': '흐림', 'box-shadow-spread': '퍼짐', 'box-shadow-color': '색', 'box-shadow-type': '종류',
+        'margin-top-sub': '위', 'margin-right-sub': '오른쪽', 'margin-bottom-sub': '아래', 'margin-left-sub': '왼쪽',
+        'padding-top-sub': '위', 'padding-right-sub': '오른쪽', 'padding-bottom-sub': '아래', 'padding-left-sub': '왼쪽',
+        'border-width-sub': '두께', 'border-style-sub': '모양', 'border-color-sub': '색',
+        'border-top-left-radius-sub': '왼쪽 위', 'border-top-right-radius-sub': '오른쪽 위', 'border-bottom-right-radius-sub': '오른쪽 아래', 'border-bottom-left-radius-sub': '왼쪽 아래',
+        'transform-rotate-x': '회전 X', 'transform-rotate-y': '회전 Y', 'transform-rotate-z': '회전 Z', 'transform-scale-x': '크기 X', 'transform-scale-y': '크기 Y', 'transform-scale-z': '크기 Z',
+        'transition-property-sub': '속성', 'transition-duration-sub': '시간', 'transition-timing-function-sub': '속도 곡선',
+        'background-image-sub': '그림', 'background-repeat-sub': '반복', 'background-position-sub': '위치', 'background-attachment-sub': '고정', 'background-size-sub': '크기'
+      }
+    }
+  };
   C.DEVICES = [
     { id: 'desktop', name: 'PC', width: '' },
     { id: 'tablet', name: '태블릿', width: '820px', widthMedia: '992px' },
